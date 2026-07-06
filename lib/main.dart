@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:video_player_win/video_player_win.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:flutter_soloud/flutter_soloud.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,22 +14,16 @@ Future<void> main(List<String> args) async {
   await WindowManager.instance.ensureInitialized();
   await WindowManager.instance.setFullScreen(true);
 
-  runApp(const MyApp());
-}
+  await SoLoud.instance.init();
+  final bgAudio = await SoLoud.instance.loadAsset("assets/audio.mp3");
 
-Future<void> createNewWindow() async {
-  final controller = await WindowController.create(
-    const WindowConfiguration(
-      hiddenAtLaunch: true,
-      arguments: '',
-    ),
-  );
-
-  await controller.show();
+  runApp(MyApp(bgAudio));
 }
 
 class MyApp extends StatefulWidget {
-  const MyApp({super.key});
+  MyApp(this.audio, {super.key});
+
+  AudioSource audio;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -59,11 +54,13 @@ class _MyAppState extends State<MyApp> {
     setState(() {});
   }
 
-  void video1Listener() {
+  void video1Listener() async {
     if (controller.value.isCompleted && !isFinished) {
+      await SoLoud.instance.play(widget.audio, looping: true);
       setState(() {
         isFinished = true;
         controller2.setLooping(true);
+        controller2.setVolume(0);
         controller2.play();
       });
     }
