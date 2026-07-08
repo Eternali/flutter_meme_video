@@ -54,7 +54,7 @@ class _MyAppState extends State<MyApp> {
     setState(() {});
   }
 
-  void video1Listener() async {
+  Future video1Listener() async {
     if (controller.value.isCompleted && !isFinished) {
       await SoLoud.instance.play(widget.audio, looping: true);
       setState(() {
